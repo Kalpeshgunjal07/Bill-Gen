@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Transport Bill Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <svg class="nav-logo" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="1" y="3" width="15" height="13" rx="1.5"/>
+          <path d="M16 8h4l3 5v3h-7V8z"/>
+          <circle cx="5.5" cy="18.5" r="2.5"/>
+          <circle cx="18.5" cy="18.5" r="2.5"/>
+        </svg>
+        <span class="nav-name">BillGen</span>
+        <span class="nav-divider"></span>
+        <span class="nav-tagline">Transport Invoice</span>
+      </div>
+      <div class="nav-actions">
+        <button type="button" class="btn-ghost" id="navResetBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.1"/></svg>
+          Reset
+        </button>
+        <button type="button" class="btn-primary" id="navGenerateBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download PDF
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══ LAYOUT ═══ -->
+  <div class="layout">
+
+    <!-- Sidebar (desktop) -->
+    <aside class="sidebar">
+      <p class="sidebar-label">Sections</p>
+      <nav class="sidebar-nav">
+        <a href="#sec-company"  class="slink active">
+          <span class="slink-num">01</span> Company
+        </a>
+        <a href="#sec-bill"     class="slink">
+          <span class="slink-num">02</span> Bill Details
+        </a>
+        <a href="#sec-client"   class="slink">
+          <span class="slink-num">03</span> Client
+        </a>
+        <a href="#sec-entries"  class="slink">
+          <span class="slink-num">04</span> Entries
+        </a>
+        <a href="#sec-summary"  class="slink">
+          <span class="slink-num">05</span> Summary
+        </a>
+        <a href="#sec-bank"     class="slink">
+          <span class="slink-num">06</span> Bank Details
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <p class="sidebar-note">All amounts are<br/>entered manually</p>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="content">
+      <form id="invoiceForm" novalidate>
+
+        <!-- 01 COMPANY -->
+        <section class="section" id="sec-company">
+          <div class="sec-head">
+            <span class="sec-num">01</span>
+            <div>
+              <h2 class="sec-title">Company Details</h2>
+              <p class="sec-sub">Your transport company info printed at the top of the bill</p>
+            </div>
+          </div>
+          <div class="sec-body">
+            <div class="row-2">
+              <div class="field">
+                <label for="companyName">Company Name <span class="req">*</span></label>
+                <input type="text" id="companyName" placeholder="PRIYESH ROADWAYS" required autocomplete="organization" />
+              </div>
+              <div class="field">
+                <label for="tagline">Tagline / Designation</label>
+                <input type="text" id="tagline" placeholder="Fleet Owner & Transport Contractor" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="address">Full Address <span class="req">*</span></label>
+              <input type="text" id="address" placeholder="B-303, Satyam Arcade, Sector 15, Kamothe, Navi Mumbai – 410209" required />
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="email">Email ID</label>
+                <input type="email" id="email" placeholder="mangeshgadge61@gmail.com" autocomplete="email" />
+              </div>
+              <div class="field">
+                <label for="mobile">Mobile Number <span class="req">*</span></label>
+                <input type="tel" id="mobile" placeholder="8291421262" required autocomplete="tel" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 BILL DETAILS -->
+        <section class="section" id="sec-bill">
+          <div class="sec-head">
+            <span class="sec-num">02</span>
+            <div>
+              <h2 class="sec-title">Bill Details</h2>
+              <p class="sec-sub">Invoice number and billing date</p>
+            </div>
+          </div>
+          <div class="sec-body">
+            <div class="row-2">
+              <div class="field">
+                <label for="billNo">Bill No <span class="req">*</span></label>
+                <input type="text" id="billNo" placeholder="PR_2025-26_4" required class="mono" />
+              </div>
+              <div class="field">
+                <label for="billDate">Bill Date <span class="req">*</span></label>
+                <input type="date" id="billDate" required />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03 CLIENT -->
+        <section class="section" id="sec-client">
+          <div class="sec-head">
+            <span class="sec-num">03</span>
+            <div>
+              <h2 class="sec-title">Client Details</h2>
+              <p class="sec-sub">Bill recipient / consignee information</p>
+            </div>
+          </div>
+          <div class="sec-body">
+            <div class="row-2">
+              <div class="field">
+                <label for="clientName">Client Name (M/S.) <span class="req">*</span></label>
+                <input type="text" id="clientName" placeholder="PRABHA ROADWAYS" required />
+              </div>
+              <div class="field">
+                <label for="clientAddress">Client Address <span class="opt">optional</span></label>
+                <input type="text" id="clientAddress" placeholder="City, State" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 CONSIGNMENT ENTRIES -->
+        <section class="section section--table" id="sec-entries">
+          <div class="sec-head">
+            <span class="sec-num">04</span>
+            <div>
+              <h2 class="sec-title">Consignment Entries</h2>
+              <p class="sec-sub">One row per consignment · all values entered manually</p>
+            </div>
+          </div>
+
+          <!-- Desktop table -->
+          <div class="tbl-scroll">
+            <table id="consignmentTable">
+              <thead>
+                <tr>
+                  <th class="th-n">#</th>
+                  <th>LR No</th>
+                  <th>LR Date</th>
+                  <th>Vehicle No</th>
+                  <th>From</th>
+                  <th>To</th>
+                  <th class="th-wide">Particular</th>
+                  <th>Weight</th>
+                  <th>Rate</th>
+                  <th>Amount (₹)</th>
+                  <th class="th-del"></th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- Mobile cards -->
+          <div id="mobileCards" class="mobile-cards"></div>
+
+          <div class="tbl-bar">
+            <button type="button" class="btn-add" id="addRowBtn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add entry
+            </button>
+            <span class="entry-ct" id="rowCountDisplay">1 entry</span>
+          </div>
+        </section>
+
+        <!-- 05 SUMMARY -->
+        <section class="section" id="sec-summary">
+          <div class="sec-head">
+            <span class="sec-num">05</span>
+            <div>
+              <h2 class="sec-title">Summary</h2>
+              <p class="sec-sub">Enter all amounts manually — no auto-calculation</p>
+            </div>
+          </div>
+          <div class="sec-body">
+            <div class="summary-grid">
+              <div class="field">
+                <label for="emptyReceipt">Empty Receipt (₹)</label>
+                <div class="inp-pre"><span>₹</span><input type="text" id="emptyReceipt" placeholder="1416" inputmode="numeric" class="mono" /></div>
+              </div>
+              <div class="field field--total">
+                <label for="totalAmount">Total Amount (₹) <span class="req">*</span></label>
+                <div class="inp-pre"><span>₹</span><input type="text" id="totalAmount" placeholder="25416" inputmode="numeric" class="mono" required /></div>
+              </div>
+              <div class="field">
+                <label for="advance">Advance (₹)</label>
+                <div class="inp-pre"><span>₹</span><input type="text" id="advance" placeholder="20000" inputmode="numeric" class="mono" /></div>
+              </div>
+              <div class="field field--balance">
+                <label for="balance">Balance (₹)</label>
+                <div class="inp-pre"><span>₹</span><input type="text" id="balance" placeholder="5416" inputmode="numeric" class="mono" /></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 06 BANK DETAILS -->
+        <section class="section" id="sec-bank">
+          <div class="sec-head">
+            <span class="sec-num">06</span>
+            <div>
+              <h2 class="sec-title">Bank Details</h2>
+              <p class="sec-sub">Payment information printed on the bill</p>
+            </div>
+          </div>
+          <div class="sec-body">
+            <div class="field">
+              <label for="bankName">Bank Name</label>
+              <input type="text" id="bankName" placeholder="THE MAHANAGAR CO-OP BANK LTD." />
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="accountNo">Account Number</label>
+                <input type="text" id="accountNo" placeholder="038011200000676" class="mono" inputmode="numeric" />
+              </div>
+              <div class="field">
+                <label for="ifsc">IFSC Code</label>
+                <input type="text" id="ifsc" placeholder="MSBL0960038" class="mono" />
+              </div>
+            </div>
+            <div class="row-3">
+              <div class="field">
+                <label for="branch">Branch</label>
+                <input type="text" id="branch" placeholder="KAMOTHE" />
+              </div>
+              <div class="field">
+                <label for="pin">PIN Code</label>
+                <input type="text" id="pin" placeholder="410209" class="mono" inputmode="numeric" />
+              </div>
+              <div class="field">
+                <label for="pan">PAN Number</label>
+                <input type="text" id="pan" placeholder="AVKPG5796Q" class="mono" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- GENERATE -->
+        <div class="gen-wrap">
+          <button type="submit" class="btn-generate" id="generateBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Generate &amp; Download PDF
+          </button>
+        </div>
+
+      </form>
+    </main>
+  </div><!-- /layout -->
+
+  <div class="toast" id="toast" role="alert" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
